@@ -1,3 +1,5 @@
+- name: Clone mkmaciso
+  run: git clone https://github.com/LongQT-sea/mkmaciso.git
 name: 04. Build macOS Sonoma
 
 on:
