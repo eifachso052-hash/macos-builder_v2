@@ -1,5 +1,3 @@
-- name: Clone mkmaciso
-  run: git clone https://github.com/LongQT-sea/mkmaciso.git
 name: 04. Build macOS Sonoma
 
 on:
@@ -25,6 +23,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
+      - name: Clone mkmaciso
+        run: |
+          git clone https://github.com/LongQT-sea/mkmaciso.git
+
       - name: System Information
         run: |
           echo "Runner OS: $(sw_vers -productName) $(sw_vers -productVersion)"
@@ -42,6 +44,7 @@ jobs:
         id: create_image
         continue-on-error: true
         run: |
+          cd mkmaciso
           if [ "${{ github.event.inputs.image_format }}" == "iso" ]; then
             sudo bash mkmaciso "${{ env.MACOS_VERSION }}" iso
             echo "image_name=$(basename *.iso)" >> $GITHUB_OUTPUT
@@ -55,7 +58,7 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: ${{ steps.create_image.outputs.image_name }}
-          path: ./*.iso
+          path: mkmaciso/*.iso
           compression-level: 0
           retention-days: 15
 
@@ -64,7 +67,7 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: ${{ steps.create_image.outputs.image_name }}
-          path: ./*.dmg.img
+          path: mkmaciso/*.dmg.img
           compression-level: 0
           retention-days: 15
 
@@ -75,45 +78,9 @@ jobs:
             echo "## Download macOS failed" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "> [!WARNING]" >> $GITHUB_STEP_SUMMARY
-            echo "> This runner may have network issues. Please **re-run the workflow** to try a different runner." >> $GITHUB_STEP_SUMMARY
+            echo "> Please re-run the workflow to try a different runner." >> $GITHUB_STEP_SUMMARY
           elif [ "${{ job.status }}" == "success" ]; then
-            if [ "${{ github.event.inputs.image_format }}" == "iso" ]; then
-              echo "## Successfully built $(basename *.iso)" >> $GITHUB_STEP_SUMMARY
-              echo "" >> $GITHUB_STEP_SUMMARY
-              echo "> [!NOTE]" >> $GITHUB_STEP_SUMMARY
-              echo "> This ISO image is intended for creating macOS virtual machines on Proxmox VE, QEMU, VMware, and VirtualBox." >> $GITHUB_STEP_SUMMARY
-            else
-              echo "## Successfully built $(basename *.dmg.img)" >> $GITHUB_STEP_SUMMARY
-              echo "" >> $GITHUB_STEP_SUMMARY
-              echo "> [!NOTE]" >> $GITHUB_STEP_SUMMARY
-              echo '> This DMG image is intended for flashing to USB drive using [Rufus](https://rufus.ie/en/#download) (Windows) or dd (Linux).' >> $GITHUB_STEP_SUMMARY
-              echo '> Can also be used with virtual machines (requires conversion to `.vhd` for Hyper-V or `.vmdk` for VMware).' >> $GITHUB_STEP_SUMMARY
-            fi
+            echo "## Build finished" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
-            echo "---" >> $GITHUB_STEP_SUMMARY
-            echo "<details>" >> $GITHUB_STEP_SUMMARY
-            echo "<summary>⚠️ Do NOT click this. Seriously.</summary>" >> $GITHUB_STEP_SUMMARY
-            echo "<details>" >> $GITHUB_STEP_SUMMARY
-            echo "<summary>⚠️ Final warning. Close this. Walk away.</summary>" >> $GITHUB_STEP_SUMMARY
-            echo "<br>" >> $GITHUB_STEP_SUMMARY
-            echo "Of course you clicked. You were always going to click.<br>" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "This workflow just pulled a **legit macOS installer straight from Apple's servers** — no torrents, no sketchy mirrors." >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "**What just happened while you weren't looking:**" >> $GITHUB_STEP_SUMMARY
-            echo "- ✅ Downloaded directly from Apple — as legit as it gets" >> $GITHUB_STEP_SUMMARY
-            echo "- ✅ Saved you hours of hunting broken torrents" >> $GITHUB_STEP_SUMMARY
-            echo "- ✅ No shady third-party sites, no surprise executables" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "Now whatever you do, **DO NOT** [⭐ star this repo](https://github.com/LongQT-sea/macos-iso-builder)." >> $GITHUB_STEP_SUMMARY
-            echo "![star](https://raw.githubusercontent.com/LongQT-sea/mkmaciso/main/.github/star.png)" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "Don't share it either. Last thing I need is more people finding something that actually works." >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "*(...but if you're the type who does the opposite of what they're told — you know what to do)*" >> $GITHUB_STEP_SUMMARY
-            echo "</details>" >> $GITHUB_STEP_SUMMARY
-            echo "</details>" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "> [!TIP]" >> $GITHUB_STEP_SUMMARY
-            echo "> Enable [Cloudflare WARP](https://one.one.one.one/) for faster downloads." >> $GITHUB_STEP_SUMMARY
+            echo "> Check **Artifacts** below to download the file." >> $GITHUB_STEP_SUMMARY
           fi
